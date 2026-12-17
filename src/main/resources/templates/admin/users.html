@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Users')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Users</h1>
+        <input type="search" id="filter" class="form-control w-auto" placeholder="Search users">
+    </div>
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0" id="users">
+                <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Department</th><th>Role</th><th>Status</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                <tr th:each="u : ${users}" th:with="self=${u.id == me.id}">
+                    <td class="fw-semibold"><span th:text="${u.fullName}">Name</span> <span th:if="${self}" class="badge text-bg-light border">You</span></td>
+                    <td th:text="${u.email}">email</td>
+                    <td th:text="${u.department}">dept</td>
+                    <td>
+                        <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post">
+                            <select name="role" class="form-select form-select-sm" th:disabled="${self}" onchange="this.form.submit()"
+                                    aria-label="Role">
+                                <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}" th:selected="${r == u.role}">Role</option>
+                            </select>
+                        </form>
+                    </td>
+                    <td><span class="badge" th:classappend="${u.enabled ? 'text-bg-success' : 'text-bg-secondary'}"
+                              th:text="${u.enabled ? 'Active' : 'Disabled'}">Active</span></td>
+                    <td class="text-end">
+                        <form th:unless="${self}" th:action="@{/admin/users/{id}/enabled(id=${u.id})}" method="post">
+                            <input type="hidden" name="enabled" th:value="${!u.enabled}">
+                            <button class="btn btn-sm" th:classappend="${u.enabled ? 'btn-outline-danger' : 'btn-outline-success'}"
+                                    type="submit" th:text="${u.enabled ? 'Disable' : 'Enable'}">Disable</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    const filter = document.getElementById('filter');
+    filter.addEventListener('input', () => {
+        const term = filter.value.toLowerCase();
+        document.querySelectorAll('#users tbody tr').forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(term) ? '' : 'none';
+        });
+    });
+</script>
+</body>
+</html>

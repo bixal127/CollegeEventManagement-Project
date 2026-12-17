@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Venues')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4" style="max-width: 960px">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Venues</h1>
+        <a th:href="@{/admin/venues/new}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Add venue</a>
+    </div>
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light"><tr><th>Name</th><th>Location</th><th>Capacity</th><th>Status</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                <tr th:each="v : ${venues}">
+                    <td class="fw-semibold" th:text="${v.name}">Name</td>
+                    <td th:text="${v.location}">Location</td>
+                    <td th:text="${v.capacity}">0</td>
+                    <td><span class="badge" th:classappend="${v.active ? 'text-bg-success' : 'text-bg-secondary'}"
+                              th:text="${v.active ? 'Bookable' : 'Hidden'}">Bookable</span></td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/admin/venues/{id}/edit(id=${v.id})}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                        <form class="d-inline" th:action="@{/admin/venues/{id}/active(id=${v.id})}" method="post">
+                            <input type="hidden" name="active" th:value="${!v.active}">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit" th:text="${v.active ? 'Hide' : 'Restore'}">Hide</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

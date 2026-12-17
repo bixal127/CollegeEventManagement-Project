@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h1 class="h3 mb-0">Dashboard</h1>
+        <div class="d-flex gap-2">
+            <a th:href="@{/admin/approvals}" class="btn btn-warning" th:if="${stats.pendingEvents > 0}">
+                <i class="bi bi-inbox me-1"></i><span th:text="${stats.pendingEvents}">0</span> awaiting approval</a>
+            <a th:href="@{/admin/reports/events.csv}" class="btn btn-outline-secondary"><i class="bi bi-download me-1"></i>Events report (CSV)</a>
+        </div>
+    </div>
+
+    <!-- KPI tiles -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card stat-tile shadow-sm h-100"><div class="card-body d-flex gap-3 align-items-center">
+                <span class="icon bg-primary-subtle text-primary"><i class="bi bi-people"></i></span>
+                <div><div class="value" th:text="${stats.totalUsers}">0</div>
+                    <div class="text-muted small"><span th:text="${stats.students}">0</span> students · <span th:text="${stats.faculty}">0</span> faculty</div></div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-tile shadow-sm h-100"><div class="card-body d-flex gap-3 align-items-center">
+                <span class="icon bg-success-subtle text-success"><i class="bi bi-calendar-check"></i></span>
+                <div><div class="value" th:text="${stats.publishedEvents}">0</div>
+                    <div class="text-muted small">published events · <span th:text="${stats.cancelledEvents}">0</span> cancelled</div></div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-tile shadow-sm h-100"><div class="card-body d-flex gap-3 align-items-center">
+                <span class="icon bg-info-subtle text-info-emphasis"><i class="bi bi-ticket-perforated"></i></span>
+                <div><div class="value" th:text="${stats.activeRegistrations + stats.attended}">0</div>
+                    <div class="text-muted small">seats taken · <span th:text="${stats.waitlisted}">0</span> waitlisted</div></div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-tile shadow-sm h-100"><div class="card-body d-flex gap-3 align-items-center">
+                <span class="icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-graph-up"></i></span>
+                <div>
+                    <div class="value" th:text="${stats.attendanceRate == null ? '–' : #numbers.formatDecimal(stats.attendanceRate, 1, 0) + '%'}">0%</div>
+                    <div class="text-muted small">attendance rate ·
+                        <span th:text="${stats.averageRating == null ? 'no ratings' : #numbers.formatDecimal(stats.averageRating, 1, 1) + '★ avg'}">4.5★</span></div>
+                </div>
+            </div></div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h6 mb-1">Seats taken by category</h2>
+                    <p class="small text-muted">Registered and attended, all time</p>
+                    <div class="chart-box"><canvas id="categoryChart" aria-label="Seats taken by category" role="img"></canvas></div>
+                    <details class="mt-2 small">
+                        <summary class="text-muted">Show as table</summary>
+                        <table class="table table-sm mt-2 mb-0">
+                            <thead><tr><th>Category</th><th class="text-end">Seats taken</th></tr></thead>
+                            <tbody><tr th:each="entry : ${stats.registrationsByCategory}">
+                                <td th:text="${entry.key}">Category</td><td class="text-end" th:text="${entry.value}">0</td></tr></tbody>
+                        </table>
+                    </details>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h6 mb-1">Published events per month</h2>
+                    <p class="small text-muted">Last 5 months to 6 months ahead</p>
+                    <div class="chart-box"><canvas id="monthChart" aria-label="Published events per month" role="img"></canvas></div>
+                    <details class="mt-2 small">
+                        <summary class="text-muted">Show as table</summary>
+                        <table class="table table-sm mt-2 mb-0">
+                            <thead><tr><th>Month</th><th class="text-end">Events</th></tr></thead>
+                            <tbody><tr th:each="entry : ${stats.eventsPerMonth}">
+                                <td th:text="${entry.key}">Month</td><td class="text-end" th:text="${entry.value}">0</td></tr></tbody>
+                        </table>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rankings -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h6 mb-3">Most popular events</h2>
+                    <p th:if="${#lists.isEmpty(stats.popularEvents)}" class="text-muted small mb-0">No registrations yet.</p>
+                    <div th:each="p : ${stats.popularEvents}" class="mb-3">
+                        <div class="d-flex justify-content-between small">
+                            <a th:href="@{/events/{id}(id=${p.id})}" class="text-decoration-none fw-semibold" th:text="${p.title}">Title</a>
+                            <span class="text-muted" th:text="${p.registrations + ' / ' + p.capacity + ' (' + p.fillPercent() + '%)'}">0</span>
+                        </div>
+                        <div class="progress mt-1" style="height: 6px" role="progressbar" th:aria-valuenow="${p.fillPercent()}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar" th:style="${'width:' + p.fillPercent() + '%'}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h6 mb-3">Top rated events</h2>
+                    <p th:if="${#lists.isEmpty(stats.topRatedEvents)}" class="text-muted small mb-0">No feedback yet.</p>
+                    <table class="table table-sm align-middle mb-0" th:unless="${#lists.isEmpty(stats.topRatedEvents)}">
+                        <tbody>
+                        <tr th:each="t : ${stats.topRatedEvents}">
+                            <td><a th:href="@{/events/{id}(id=${t.id})}" class="text-decoration-none" th:text="${t.title}">Title</a></td>
+                            <td class="text-nowrap"><span th:replace="~{fragments/layout :: stars(${t.averageRating})}"></span></td>
+                            <td class="text-end text-nowrap small text-muted"
+                                th:text="${#numbers.formatDecimal(t.averageRating, 1, 1) + ' · ' + t.reviews + (t.reviews == 1 ? ' review' : ' reviews')}">4.5</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    const byCategory = /*[[${stats.registrationsByCategory}]]*/ {};
+    const perMonth = /*[[${stats.eventsPerMonth}]]*/ {};
+
+    // Single-series bar charts: one hue, no legend, quiet grid, values in hover tooltips.
+    const SERIES = '#257de0';
+    const TEXT_MUTED = '#666666';
+    const GRID = 'rgba(0, 0, 0, 0.06)';
+
+    function barChart(id, data, label) {
+        new Chart(document.getElementById(id), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(data),
+                datasets: [{
+                    label,
+                    data: Object.values(data),
+                    backgroundColor: SERIES,
+                    borderRadius: 4,
+                    borderSkipped: 'start',
+                    maxBarThickness: 36
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { displayColors: false }
+                },
+                interaction: { mode: 'index', intersect: false },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: TEXT_MUTED } },
+                    y: { beginAtZero: true, ticks: { precision: 0, color: TEXT_MUTED }, grid: { color: GRID }, border: { display: false } }
+                }
+            }
+        });
+    }
+
+    barChart('categoryChart', byCategory, 'Seats taken');
+    barChart('monthChart', perMonth, 'Events');
+</script>
+</body>
+</html>

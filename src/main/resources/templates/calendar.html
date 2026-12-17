@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Calendar')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Event calendar</h1>
+        <a th:href="@{/events}" class="btn btn-outline-primary btn-sm"><i class="bi bi-list-ul me-1"></i>List view</a>
+    </div>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div id="calendar"></div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script th:inline="javascript">
+    const feedUrl = /*[[@{/api/calendar}]]*/ '/api/calendar';
+    const colors = {
+        TECHNICAL: '#0d6efd', WORKSHOP: '#0dcaf0', SEMINAR: '#6c757d', CULTURAL: '#dc3545',
+        SPORTS: '#198754', CLUB: '#ffc107', OTHER: '#212529'
+    };
+    document.addEventListener('DOMContentLoaded', () => {
+        const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+            initialView: window.innerWidth < 768 ? 'listMonth' : 'dayGridMonth',
+            headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,listMonth' },
+            height: 'auto',
+            dayMaxEvents: 3,
+            events: {
+                url: feedUrl,
+                failure: () => alert('Could not load events')
+            },
+            eventDataTransform: e => ({
+                ...e,
+                backgroundColor: colors[e.category],
+                borderColor: colors[e.category],
+                textColor: e.category === 'CLUB' || e.category === 'WORKSHOP' ? '#000' : '#fff'
+            }),
+            eventDidMount: info => {
+                info.el.title = info.event.title + ' · ' + info.event.extendedProps.venue;
+            }
+        });
+        calendar.render();
+    });
+</script>
+</body>
+</html>

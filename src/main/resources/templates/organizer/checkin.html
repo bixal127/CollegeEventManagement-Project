@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Check-in')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4" style="max-width: 560px">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="card border-0 shadow-sm text-center" th:with="status=${registration.status.name()}">
+        <div class="card-body p-4">
+            <i class="bi display-4" th:classappend="${status == 'REGISTERED' ? 'bi-person-badge text-primary'
+                    : (status == 'ATTENDED' ? 'bi-patch-check text-success' : 'bi-x-octagon text-danger')}"></i>
+            <h1 class="h3 mt-2 mb-0" th:text="${registration.user.fullName}">Name</h1>
+            <div class="text-muted" th:text="${registration.user.email}">email</div>
+            <div class="text-muted small" th:if="${registration.user.department}" th:text="${registration.user.department}">dept</div>
+            <hr>
+            <div class="fw-semibold" th:text="${registration.event.title}">Event</div>
+            <div class="small text-muted mb-3"
+                 th:text="${#temporals.format(registration.event.startTime, 'EEE, d MMM yyyy · h:mm a') + ' · ' + registration.event.venue.name}">when</div>
+
+            <th:block th:switch="${status}">
+                <div th:case="'ATTENDED'" class="alert alert-success mb-0">
+                    Already checked in at <strong th:text="${#temporals.format(registration.checkedInAt, 'h:mm a')}">10:00</strong>.
+                </div>
+                <div th:case="'REGISTERED'">
+                    <form th:if="${checkInOpen}" th:action="@{/organizer/checkin/{token}(token=${token})}" method="post">
+                        <button class="btn btn-success btn-lg w-100" type="submit"><i class="bi bi-check2-circle me-1"></i>Confirm check-in</button>
+                    </form>
+                    <div th:unless="${checkInOpen}" class="alert alert-warning mb-0">
+                        Valid ticket, but check-in is only open from 2 hours before the event until it ends.
+                    </div>
+                </div>
+                <div th:case="*" class="alert alert-danger mb-0">
+                    This ticket is not valid (<span th:text="${registration.status.label}">status</span>).
+                </div>
+            </th:block>
+        </div>
+        <div class="card-footer bg-white border-0 pb-4">
+            <a th:href="@{/organizer/events/{id}/participants(id=${registration.event.id})}">Back to participants</a>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

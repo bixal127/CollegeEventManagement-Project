@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Event card. taken = seats already taken. */-->
+<div th:fragment="card(event, taken)" class="card event-card h-100 shadow-sm">
+    <div class="event-card-stripe" th:classappend="${'bg-' + event.category.color}"></div>
+    <div class="card-body d-flex gap-3">
+        <div class="date-chip">
+            <div class="day" th:text="${#temporals.format(event.startTime, 'd')}">12</div>
+            <div class="month" th:text="${#temporals.format(event.startTime, 'MMM')}">Dec</div>
+        </div>
+        <div class="flex-grow-1 min-w-0">
+            <span class="badge rounded-pill" th:classappend="${'text-bg-' + event.category.color}"
+                  th:text="${event.category.label}">Category</span>
+            <h5 class="card-title mt-2 mb-1">
+                <a th:href="@{/events/{id}(id=${event.id})}" class="stretched-link text-decoration-none text-body"
+                   th:text="${event.title}">Title</a>
+            </h5>
+            <div class="small text-muted"><i class="bi bi-clock me-1"></i>
+                <span th:text="${#temporals.format(event.startTime, 'EEE, h:mm a')}">Mon, 10:00 AM</span></div>
+            <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i><span th:text="${event.venue.name}">Venue</span></div>
+        </div>
+    </div>
+    <div class="card-footer bg-transparent border-0 pt-0 small">
+        <th:block th:with="left=${event.capacity - taken}">
+            <span th:if="${left > 0}" class="text-success"><i class="bi bi-person-check me-1"></i>
+                <span th:text="${left}">5</span> of <span th:text="${event.capacity}">10</span> seats left</span>
+            <span th:unless="${left > 0}" class="text-warning-emphasis"><i class="bi bi-hourglass-split me-1"></i>Full · waitlist open</span>
+        </th:block>
+    </div>
+</div>
+</body>
+</html>

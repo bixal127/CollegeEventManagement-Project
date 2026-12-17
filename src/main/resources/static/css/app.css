@@ -1,0 +1,88 @@
+:root {
+    --brand: #1f3a68;
+    --brand-2: #2f5da8;
+}
+
+body {
+    background: #f4f6fb;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main { flex: 1; }
+
+.bg-brand { background: linear-gradient(90deg, var(--brand), var(--brand-2)); }
+
+.navbar .badge-dot {
+    position: absolute;
+    top: 2px;
+    right: -2px;
+    font-size: .65rem;
+}
+
+.hero {
+    background: linear-gradient(120deg, var(--brand), var(--brand-2));
+    color: #fff;
+    border-radius: 1rem;
+}
+
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, #1f3a68 0%, #2f5da8 55%, #4f86d9 100%);
+}
+
+.event-card {
+    border: 0;
+    overflow: hidden;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.event-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 .75rem 1.5rem rgba(31, 58, 104, .12) !important;
+}
+.event-card-stripe { height: 5px; }
+
+.date-chip {
+    width: 3.4rem;
+    border-radius: .6rem;
+    text-align: center;
+    background: #eef2fb;
+    color: var(--brand);
+    line-height: 1.1;
+    padding: .35rem 0;
+    flex-shrink: 0;
+}
+.date-chip .day { font-size: 1.25rem; font-weight: 700; }
+.date-chip .month { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; }
+
+.stat-tile { border: 0; border-radius: .9rem; }
+.stat-tile .value { font-size: 1.8rem; font-weight: 700; line-height: 1.1; }
+.stat-tile .icon {
+    width: 2.6rem; height: 2.6rem;
+    border-radius: .7rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+}
+
+.notification-unread { background: #eef4ff; }
+
+.pre-line { white-space: pre-line; }
+
+.stars .bi-star-fill { color: #f2a600; }
+.stars .bi-star { color: #c7ccd6; }
+
+.rating-input { display: inline-flex; flex-direction: row-reverse; gap: .15rem; }
+.rating-input input { display: none; }
+.rating-input label { font-size: 1.6rem; color: #c7ccd6; cursor: pointer; }
+.rating-input input:checked ~ label,
+.rating-input label:hover,
+.rating-input label:hover ~ label { color: #f2a600; }
+
+.chart-box { position: relative; height: 280px; }
+
+#qr-reader video { border-radius: .5rem; }
+
+footer { font-size: .85rem; }

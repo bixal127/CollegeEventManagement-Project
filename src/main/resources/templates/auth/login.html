@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<div class="auth-wrapper">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-5">
+                <div class="text-center text-white mb-4">
+                    <h1 class="fw-bold"><i class="bi bi-calendar2-event"></i> CampusEvents</h1>
+                    <p class="opacity-75 mb-0">College Event Management &amp; Notification System</p>
+                </div>
+                <div class="card shadow-lg border-0 rounded-4">
+                    <div class="card-body p-4 p-md-5">
+                        <h2 class="h4 mb-4 text-center">Sign in</h2>
+
+                        <div th:if="${param.error}" class="alert alert-danger py-2">
+                            <i class="bi bi-exclamation-triangle me-1"></i>Invalid email or password, or the account is disabled.
+                        </div>
+                        <div th:if="${param.logout}" class="alert alert-info py-2">You have been signed out.</div>
+                        <div th:if="${success}" class="alert alert-success py-2" th:text="${success}"></div>
+
+                        <form th:action="@{/login}" method="post" novalidate>
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                    <input type="email" class="form-control" id="email" name="email" required autofocus
+                                           autocomplete="username" placeholder="you@campus.edu">
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label for="password" class="form-label">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                    <input type="password" class="form-control" id="password" name="password" required
+                                           autocomplete="current-password">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 py-2">Sign in</button>
+                        </form>
+                        <p class="text-center mt-4 mb-0">New here? <a th:href="@{/signup}">Create a student account</a></p>
+                    </div>
+                </div>
+                <div class="card mt-3 border-0 bg-white bg-opacity-75 small">
+                    <div class="card-body py-2">
+                        <strong>Demo accounts</strong>
+                        <div>Admin: admin@campus.edu / Admin@123</div>
+                        <div>Faculty: faculty@campus.edu / Faculty@123</div>
+                        <div>Student: student@campus.edu / Student@123</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

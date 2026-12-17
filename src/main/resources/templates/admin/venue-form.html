@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${venueId == null ? 'Add venue' : 'Edit venue'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4" style="max-width: 640px">
+    <a th:href="@{/admin/venues}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Venues</a>
+    <h1 class="h3 mt-2 mb-3" th:text="${venueId == null ? 'Add venue' : 'Edit venue'}">Venue</h1>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <form th:action="${venueId == null} ? @{/admin/venues/new} : @{/admin/venues/{id}/edit(id=${venueId})}"
+          th:object="${form}" method="post" class="card border-0 shadow-sm" novalidate>
+        <div class="card-body p-4">
+            <div class="mb-3">
+                <label class="form-label" for="name">Name *</label>
+                <input class="form-control" th:field="*{name}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{name}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="location">Location</label>
+                <input class="form-control" th:field="*{location}" th:errorclass="is-invalid" placeholder="e.g. Block A, Ground Floor">
+                <div class="invalid-feedback" th:errors="*{location}"></div>
+            </div>
+            <div class="mb-0">
+                <label class="form-label" for="capacity">Capacity *</label>
+                <input type="number" min="1" class="form-control" th:field="*{capacity}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{capacity}"></div>
+            </div>
+        </div>
+        <div class="card-footer bg-white border-0 p-4 pt-0 text-end">
+            <button class="btn btn-primary" type="submit">Save venue</button>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

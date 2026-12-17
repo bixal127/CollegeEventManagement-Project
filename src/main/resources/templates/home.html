@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="hero p-4 p-md-5 mb-4 shadow-sm">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Welcome back, <span th:text="${me.fullName}">User</span>!</h1>
+                <p class="mb-0 opacity-75">Discover what's happening on campus and never miss an update.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a th:href="@{/events}" class="btn btn-light"><i class="bi bi-search me-1"></i>Browse events</a>
+                <a th:if="${me.canOrganize()}" th:href="@{/organizer/events/new}" class="btn btn-outline-light">
+                    <i class="bi bi-plus-circle me-1"></i>Create event</a>
+                <a th:if="${me.admin and pendingApprovals > 0}" th:href="@{/admin/approvals}" class="btn btn-warning">
+                    <i class="bi bi-inbox me-1"></i><span th:text="${pendingApprovals}">0</span> awaiting approval</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 mb-0">Upcoming events</h2>
+                <a th:href="@{/events}" class="small">See all</a>
+            </div>
+            <div th:if="${#lists.isEmpty(upcoming)}" class="card card-body text-center text-muted border-0 shadow-sm">
+                <i class="bi bi-calendar-x fs-2"></i>No events available right now. Check back soon!
+            </div>
+            <div class="row row-cols-1 row-cols-md-2 g-3">
+                <div class="col" th:each="event : ${upcoming}">
+                    <div th:replace="~{fragments/event-card :: card(${event}, ${seats.containsKey(event.id) ? seats.get(event.id) : 0})}"></div>
+                </div>
+            </div>
+
+            <th:block th:if="${myEvents != null}">
+                <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+                    <h2 class="h5 mb-0">Events I organise</h2>
+                    <a th:href="@{/organizer/events}" class="small">Manage</a>
+                </div>
+                <div class="card border-0 shadow-sm">
+                    <div th:if="${#lists.isEmpty(myEvents)}" class="card-body text-muted">You haven't created any events yet.</div>
+                    <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(myEvents)}">
+                        <li class="list-group-item d-flex justify-content-between align-items-center" th:each="e : ${myEvents}">
+                            <div>
+                                <a th:href="@{/events/{id}(id=${e.id})}" th:text="${e.title}" class="fw-semibold text-decoration-none">Title</a>
+                                <div class="small text-muted" th:text="${#temporals.format(e.startTime, 'd MMM yyyy, h:mm a')}">date</div>
+                            </div>
+                            <span class="badge" th:classappend="${'text-bg-' + e.status.color}" th:text="${e.status.label}">Status</span>
+                        </li>
+                    </ul>
+                </div>
+            </th:block>
+        </div>
+
+        <div class="col-lg-4">
+            <h2 class="h5 mb-3">My upcoming registrations</h2>
+            <div class="card border-0 shadow-sm mb-4">
+                <div th:if="${#lists.isEmpty(myRegistrations)}" class="card-body text-muted small">
+                    You haven't registered for any upcoming events.
+                </div>
+                <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(myRegistrations)}">
+                    <li class="list-group-item" th:each="r : ${myRegistrations}">
+                        <a th:href="@{/events/{id}(id=${r.event.id})}" class="fw-semibold text-decoration-none" th:text="${r.event.title}">Title</a>
+                        <div class="d-flex justify-content-between small">
+                            <span class="text-muted" th:text="${#temporals.format(r.event.startTime, 'd MMM, h:mm a')}">date</span>
+                            <span class="badge" th:classappend="${'text-bg-' + r.status.color}" th:text="${r.status.label}">Status</span>
+                        </div>
+                    </li>
+                </ul>
+                <div class="card-footer bg-white border-0 text-end">
+                    <a th:href="@{/my/registrations}" class="small">My tickets <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <h2 class="h5 mb-3">Latest notifications</h2>
+            <div class="card border-0 shadow-sm">
+                <div th:if="${#lists.isEmpty(notifications)}" class="card-body text-muted small">No notifications yet.</div>
+                <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(notifications)}">
+                    <li class="list-group-item small" th:each="n : ${notifications}" th:classappend="${!n.read} ? 'notification-unread'">
+                        <i class="bi me-1 text-primary" th:classappend="${n.type.icon}"></i>
+                        <span class="fw-semibold" th:text="${n.title}">Title</span>
+                        <div class="text-muted" th:text="${#temporals.format(n.createdAt, 'd MMM, h:mm a')}">time</div>
+                    </li>
+                </ul>
+                <div class="card-footer bg-white border-0 text-end">
+                    <a th:href="@{/notifications}" class="small">All notifications <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
