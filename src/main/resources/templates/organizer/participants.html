@@ -5,35 +5,42 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <main class="container py-4">
     <div th:replace="~{fragments/layout :: flash}"></div>
-    <a th:href="@{/events/{id}(id=${event.id})}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Back to event</a>
+    <a th:href="@{/events/{id}(id=${event.id})}" class="back-link mb-2"><i class="bi bi-arrow-left"></i>Back to event</a>
 
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mt-2 mb-3">
+    <div class="page-header">
         <div>
-            <h1 class="h3 mb-0" th:text="${event.title}">Event</h1>
-            <div class="text-muted" th:text="${#temporals.format(event.startTime, 'EEE, d MMM yyyy · h:mm a') + ' · ' + event.venue.name}">when</div>
+            <h1 th:text="${event.title}">Event</h1>
+            <p th:text="${#temporals.format(event.startTime, 'EEE, d MMM yyyy · h:mm a') + ' · ' + event.venue.name}">when</p>
         </div>
-        <a th:href="@{/organizer/events/{id}/participants.csv(id=${event.id})}" class="btn btn-outline-secondary">
+        <a th:href="@{/organizer/events/{id}/participants.csv(id=${event.id})}" class="btn btn-white">
             <i class="bi bi-download me-1"></i>Export CSV</a>
     </div>
 
     <div class="row g-3 mb-4" th:with="registered=${#lists.size(registrations.?[status.name() == 'REGISTERED'])},
                                       waiting=${#lists.size(registrations.?[status.name() == 'WAITLISTED'])}">
-        <div class="col-6 col-md-3"><div class="card stat-tile shadow-sm"><div class="card-body">
-            <div class="text-muted small">Capacity</div><div class="value" th:text="${event.capacity}">0</div></div></div></div>
-        <div class="col-6 col-md-3"><div class="card stat-tile shadow-sm"><div class="card-body">
-            <div class="text-muted small">Registered (not yet checked in)</div><div class="value" th:text="${registered}">0</div></div></div></div>
-        <div class="col-6 col-md-3"><div class="card stat-tile shadow-sm"><div class="card-body">
-            <div class="text-muted small">Checked in</div><div class="value text-primary" th:text="${attendedCount}">0</div></div></div></div>
-        <div class="col-6 col-md-3"><div class="card stat-tile shadow-sm"><div class="card-body">
-            <div class="text-muted small">Waitlist</div><div class="value text-warning-emphasis" th:text="${waiting}">0</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card stat-tile"><div class="card-body">
+            <span class="icon ic-indigo"><i class="bi bi-people"></i></span>
+            <div><div class="value" th:text="${event.capacity}">0</div><div class="label">Capacity</div></div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card stat-tile"><div class="card-body">
+            <span class="icon ic-sky"><i class="bi bi-ticket-perforated"></i></span>
+            <div><div class="value" th:text="${registered}">0</div><div class="label">Not yet checked in</div></div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card stat-tile"><div class="card-body">
+            <span class="icon ic-green"><i class="bi bi-patch-check"></i></span>
+            <div><div class="value" th:text="${attendedCount}">0</div><div class="label">Checked in</div></div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card stat-tile"><div class="card-body">
+            <span class="icon ic-amber"><i class="bi bi-hourglass-split"></i></span>
+            <div><div class="value" th:text="${waiting}">0</div><div class="label">On the waitlist</div></div></div></div></div>
     </div>
 
-    <div class="card border-0 shadow-sm mb-4" th:if="${checkInOpen}">
-        <div class="card-body">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div>
-                    <h2 class="h5 mb-0"><i class="bi bi-qr-code-scan me-1"></i>QR check-in</h2>
-                    <small class="text-muted">Scan attendees' tickets with this device's camera, or scan them with your phone's camera app.</small>
+    <div class="card mb-4" th:if="${checkInOpen}" style="background: linear-gradient(135deg, #f7f7ff, #fff)">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex gap-3 align-items-center">
+                    <span class="notif-icon" style="width:52px;height:52px;border-radius:14px;font-size:1.4rem"><i class="bi bi-qr-code-scan"></i></span>
+                    <div>
+                        <h2 class="h5 mb-0">QR check-in is open</h2>
+                        <div class="text-muted small">Scan tickets with this device's camera, or with your phone's camera app.</div>
+                    </div>
                 </div>
                 <button class="btn btn-primary" id="startScan" type="button"><i class="bi bi-camera me-1"></i>Start scanner</button>
             </div>
@@ -41,32 +48,41 @@
             <div id="scanError" class="alert alert-warning small mt-3 d-none"></div>
         </div>
     </div>
-    <div class="alert alert-light border" th:unless="${checkInOpen}">
-        <i class="bi bi-info-circle me-1"></i>Check-in opens 2 hours before the event starts and closes when it ends.
+    <div class="alert alert-light d-flex align-items-center" th:unless="${checkInOpen}">
+        <i class="bi bi-info-circle me-2"></i>Check-in opens 2 hours before the event starts and closes when it ends.
     </div>
 
-    <div class="card border-0 shadow-sm">
-        <div class="card-body pb-0">
-            <input type="search" id="filter" class="form-control" placeholder="Search by name or email">
+    <div class="card overflow-hidden">
+        <div class="p-3 border-bottom d-flex flex-wrap gap-2 justify-content-between align-items-center">
+            <h2 class="h6 mb-0">Attendees <span class="text-muted fw-normal" th:text="${'(' + #lists.size(registrations) + ')'}">(0)</span></h2>
+            <div class="input-icon" style="min-width: 260px">
+                <i class="bi bi-search"></i>
+                <input type="search" id="filter" class="form-control form-control-sm" placeholder="Search by name or email" style="padding-left:2.3rem">
+            </div>
         </div>
-        <div th:if="${#lists.isEmpty(registrations)}" class="card-body text-muted">No one has registered yet.</div>
+        <th:block th:if="${#lists.isEmpty(registrations)}"><div th:replace="~{fragments/layout :: empty('bi-people', 'No one has registered yet', 'Registrations will show up here.')}"></div></th:block>
         <div class="table-responsive" th:unless="${#lists.isEmpty(registrations)}">
-            <table class="table align-middle mb-0" id="participants">
+            <table class="table table-modern align-middle" id="participants">
                 <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Status</th><th>Registered</th><th class="text-end"></th></tr></thead>
                 <tbody>
                 <tr th:each="r : ${registrations}">
-                    <td class="fw-semibold" th:text="${r.user.fullName}">Name</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="avatar" style="width:30px;height:30px;font-size:.75rem" th:text="${#strings.substring(r.user.fullName, 0, 1)}">A</span>
+                            <span class="fw-semibold text-body-emphasis" th:text="${r.user.fullName}">Name</span>
+                        </div>
+                    </td>
                     <td th:text="${r.user.email}">email</td>
                     <td th:text="${r.user.department}">dept</td>
                     <td>
-                        <span class="badge" th:classappend="${'text-bg-' + r.status.color}" th:text="${r.status.label}">Status</span>
-                        <small class="text-muted d-block" th:if="${r.checkedInAt}" th:text="${'at ' + #temporals.format(r.checkedInAt, 'h:mm a')}"></small>
+                        <span class="badge" th:classappend="${'soft-' + r.status.color}" th:text="${r.status.label}">Status</span>
+                        <small class="text-muted d-block mt-1" th:if="${r.checkedInAt}" th:text="${'at ' + #temporals.format(r.checkedInAt, 'h:mm a')}"></small>
                     </td>
                     <td class="small text-nowrap" th:text="${#temporals.format(r.registeredAt, 'd MMM, h:mm a')}">date</td>
                     <td class="text-end">
                         <form th:if="${checkInOpen and r.status.name() == 'REGISTERED'}"
                               th:action="@{/organizer/registrations/{id}/check-in(id=${r.id})}" method="post">
-                            <button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-check2 me-1"></i>Check in</button>
+                            <button class="btn btn-sm btn-soft" type="submit"><i class="bi bi-check2 me-1"></i>Check in</button>
                         </form>
                     </td>
                 </tr>

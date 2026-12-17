@@ -4,12 +4,24 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <main class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-0">Event calendar</h1>
-        <a th:href="@{/events}" class="btn btn-outline-primary btn-sm"><i class="bi bi-list-ul me-1"></i>List view</a>
+    <div class="page-header">
+        <div>
+            <h1>Calendar</h1>
+            <p>Every published event at a glance. Click an event to open it.</p>
+        </div>
+        <a th:href="@{/events}" class="btn btn-white"><i class="bi bi-grid me-1"></i>Card view</a>
     </div>
-    <div class="card border-0 shadow-sm">
-        <div class="card-body">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <span class="cat-badge cat-technical"><span class="cat-dot"></span>Technical</span>
+        <span class="cat-badge cat-workshop"><span class="cat-dot"></span>Workshop</span>
+        <span class="cat-badge cat-seminar"><span class="cat-dot"></span>Seminar</span>
+        <span class="cat-badge cat-cultural"><span class="cat-dot"></span>Cultural</span>
+        <span class="cat-badge cat-sports"><span class="cat-dot"></span>Sports</span>
+        <span class="cat-badge cat-club"><span class="cat-dot"></span>Club Activity</span>
+        <span class="cat-badge cat-other"><span class="cat-dot"></span>Other</span>
+    </div>
+    <div class="card">
+        <div class="card-body p-3 p-md-4">
             <div id="calendar"></div>
         </div>
     </div>
@@ -19,29 +31,23 @@
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 <script th:inline="javascript">
     const feedUrl = /*[[@{/api/calendar}]]*/ '/api/calendar';
+    // Category hues from app.css, darkened where needed so white text stays readable
     const colors = {
-        TECHNICAL: '#0d6efd', WORKSHOP: '#0dcaf0', SEMINAR: '#6c757d', CULTURAL: '#dc3545',
-        SPORTS: '#198754', CLUB: '#ffc107', OTHER: '#212529'
+        TECHNICAL: '#4f46e5', WORKSHOP: '#0369a1', SEMINAR: '#475569', CULTURAL: '#be185d',
+        SPORTS: '#047857', CLUB: '#b45309', OTHER: '#475569'
     };
     document.addEventListener('DOMContentLoaded', () => {
         const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
             initialView: window.innerWidth < 768 ? 'listMonth' : 'dayGridMonth',
-            headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,listMonth' },
+            headerToolbar: { left: 'title', right: 'prev,today,next dayGridMonth,timeGridWeek,listMonth' },
+            buttonText: { today: 'Today', month: 'Month', week: 'Week', list: 'List' },
             height: 'auto',
             dayMaxEvents: 3,
-            events: {
-                url: feedUrl,
-                failure: () => alert('Could not load events')
-            },
-            eventDataTransform: e => ({
-                ...e,
-                backgroundColor: colors[e.category],
-                borderColor: colors[e.category],
-                textColor: e.category === 'CLUB' || e.category === 'WORKSHOP' ? '#000' : '#fff'
-            }),
-            eventDidMount: info => {
-                info.el.title = info.event.title + ' · ' + info.event.extendedProps.venue;
-            }
+            eventDisplay: 'block',
+            eventTimeFormat: { hour: 'numeric', minute: '2-digit', meridiem: 'short' },
+            events: { url: feedUrl, failure: () => alert('Could not load events') },
+            eventDataTransform: e => ({ ...e, backgroundColor: colors[e.category], borderColor: colors[e.category], textColor: '#fff' }),
+            eventDidMount: info => { info.el.title = info.event.title + ' · ' + info.event.extendedProps.venue; }
         });
         calendar.render();
     });

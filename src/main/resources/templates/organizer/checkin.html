@@ -3,23 +3,31 @@
 <head th:replace="~{fragments/layout :: head('Check-in')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container py-4" style="max-width: 560px">
+<main class="container py-5" style="max-width: 520px">
     <div th:replace="~{fragments/layout :: flash}"></div>
-    <div class="card border-0 shadow-sm text-center" th:with="status=${registration.status.name()}">
+    <div class="card overflow-hidden text-center" th:with="status=${registration.status.name()}">
+        <div class="p-4 text-white" th:style="${status == 'REGISTERED' ? 'background:linear-gradient(135deg,#4338ca,#7c3aed)'
+                : (status == 'ATTENDED' ? 'background:linear-gradient(135deg,#059669,#10b981)' : 'background:linear-gradient(135deg,#b91c1c,#ef4444)')}">
+            <i class="bi display-5" th:classappend="${status == 'REGISTERED' ? 'bi-person-badge'
+                    : (status == 'ATTENDED' ? 'bi-patch-check-fill' : 'bi-x-octagon-fill')}"></i>
+            <div class="small text-uppercase fw-semibold opacity-75 mt-2" style="letter-spacing:.1em"
+                 th:text="${status == 'REGISTERED' ? 'Valid ticket' : (status == 'ATTENDED' ? 'Already checked in' : 'Invalid ticket')}">Valid ticket</div>
+        </div>
         <div class="card-body p-4">
-            <i class="bi display-4" th:classappend="${status == 'REGISTERED' ? 'bi-person-badge text-primary'
-                    : (status == 'ATTENDED' ? 'bi-patch-check text-success' : 'bi-x-octagon text-danger')}"></i>
-            <h1 class="h3 mt-2 mb-0" th:text="${registration.user.fullName}">Name</h1>
+            <span class="avatar mx-auto mb-2" style="width:56px;height:56px;font-size:1.3rem" th:text="${#strings.substring(registration.user.fullName, 0, 1)}">A</span>
+            <h1 class="h3 mb-0" th:text="${registration.user.fullName}">Name</h1>
             <div class="text-muted" th:text="${registration.user.email}">email</div>
             <div class="text-muted small" th:if="${registration.user.department}" th:text="${registration.user.department}">dept</div>
-            <hr>
-            <div class="fw-semibold" th:text="${registration.event.title}">Event</div>
-            <div class="small text-muted mb-3"
-                 th:text="${#temporals.format(registration.event.startTime, 'EEE, d MMM yyyy · h:mm a') + ' · ' + registration.event.venue.name}">when</div>
+
+            <div class="rounded-3 p-3 my-4 text-start" style="background:#f8f9fc">
+                <div class="fw-semibold text-body-emphasis" th:text="${registration.event.title}">Event</div>
+                <div class="small text-muted"
+                     th:text="${#temporals.format(registration.event.startTime, 'EEE, d MMM yyyy · h:mm a') + ' · ' + registration.event.venue.name}">when</div>
+            </div>
 
             <th:block th:switch="${status}">
                 <div th:case="'ATTENDED'" class="alert alert-success mb-0">
-                    Already checked in at <strong th:text="${#temporals.format(registration.checkedInAt, 'h:mm a')}">10:00</strong>.
+                    Checked in at <strong th:text="${#temporals.format(registration.checkedInAt, 'h:mm a')}">10:00</strong>.
                 </div>
                 <div th:case="'REGISTERED'">
                     <form th:if="${checkInOpen}" th:action="@{/organizer/checkin/{token}(token=${token})}" method="post">
@@ -35,7 +43,7 @@
             </th:block>
         </div>
         <div class="card-footer bg-white border-0 pb-4">
-            <a th:href="@{/organizer/events/{id}/participants(id=${registration.event.id})}">Back to participants</a>
+            <a th:href="@{/organizer/events/{id}/participants(id=${registration.event.id})}" class="fw-semibold">Back to participants</a>
         </div>
     </div>
 </main>

@@ -6,30 +6,47 @@
 <main class="container py-4">
     <div th:replace="~{fragments/layout :: flash}"></div>
 
-    <section class="hero p-4 p-md-5 mb-4 shadow-sm">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
-                <h1 class="h3 fw-bold mb-1">Welcome back, <span th:text="${me.fullName}">User</span>!</h1>
-                <p class="mb-0 opacity-75">Discover what's happening on campus and never miss an update.</p>
+    <section class="hero p-4 p-md-5 mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <div class="eyebrow mb-2" th:text="${#temporals.format(#temporals.createNow(), 'EEEE, d MMMM')}">Today</div>
+                <h1 class="h2 fw-bold mb-2">Welcome back, <span th:text="${me.fullName}">Alex</span></h1>
+                <p class="mb-4 opacity-75">Discover what's happening on campus and never miss an update.</p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a th:href="@{/events}" class="btn btn-light"><i class="bi bi-search me-1"></i>Browse events</a>
+                    <a th:if="${me.canOrganize()}" th:href="@{/organizer/events/new}" class="btn btn-ghost">
+                        <i class="bi bi-plus-lg me-1"></i>Create event</a>
+                    <a th:if="${me.admin and pendingApprovals > 0}" th:href="@{/admin/approvals}" class="btn btn-ghost">
+                        <i class="bi bi-inbox me-1"></i><span th:text="${pendingApprovals}">0</span> awaiting approval</a>
+                </div>
             </div>
-            <div class="d-flex gap-2 flex-wrap">
-                <a th:href="@{/events}" class="btn btn-light"><i class="bi bi-search me-1"></i>Browse events</a>
-                <a th:if="${me.canOrganize()}" th:href="@{/organizer/events/new}" class="btn btn-outline-light">
-                    <i class="bi bi-plus-circle me-1"></i>Create event</a>
-                <a th:if="${me.admin and pendingApprovals > 0}" th:href="@{/admin/approvals}" class="btn btn-warning">
-                    <i class="bi bi-inbox me-1"></i><span th:text="${pendingApprovals}">0</span> awaiting approval</a>
+            <div class="col-lg-5">
+                <div class="d-flex gap-3 justify-content-lg-end flex-wrap flex-xl-nowrap">
+                    <div class="hero-stat">
+                        <div class="num" th:text="${#lists.size(myRegistrations)}">0</div>
+                        <div class="lbl">upcoming tickets</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="num" th:text="${#lists.size(upcoming)}">0</div>
+                        <div class="lbl">events coming up</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="num" th:text="${unreadCount}">0</div>
+                        <div class="lbl">unread updates</div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
     <div class="row g-4">
         <div class="col-lg-8">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h2 class="h5 mb-0">Upcoming events</h2>
-                <a th:href="@{/events}" class="small">See all</a>
+            <div class="section-title">
+                <h2>Upcoming events</h2>
+                <a th:href="@{/events}">See all <i class="bi bi-arrow-right"></i></a>
             </div>
-            <div th:if="${#lists.isEmpty(upcoming)}" class="card card-body text-center text-muted border-0 shadow-sm">
-                <i class="bi bi-calendar-x fs-2"></i>No events available right now. Check back soon!
+            <div th:if="${#lists.isEmpty(upcoming)}" class="card">
+                <div th:replace="~{fragments/layout :: empty('bi-calendar-x', 'No upcoming events', 'Check back soon. New events appear here as soon as they are published.')}"></div>
             </div>
             <div class="row row-cols-1 row-cols-md-2 g-3">
                 <div class="col" th:each="event : ${upcoming}">
@@ -38,57 +55,53 @@
             </div>
 
             <th:block th:if="${myEvents != null}">
-                <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
-                    <h2 class="h5 mb-0">Events I organise</h2>
-                    <a th:href="@{/organizer/events}" class="small">Manage</a>
+                <div class="section-title mt-5">
+                    <h2>Events I organise</h2>
+                    <a th:href="@{/organizer/events}">Manage <i class="bi bi-arrow-right"></i></a>
                 </div>
-                <div class="card border-0 shadow-sm">
-                    <div th:if="${#lists.isEmpty(myEvents)}" class="card-body text-muted">You haven't created any events yet.</div>
-                    <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(myEvents)}">
-                        <li class="list-group-item d-flex justify-content-between align-items-center" th:each="e : ${myEvents}">
-                            <div>
-                                <a th:href="@{/events/{id}(id=${e.id})}" th:text="${e.title}" class="fw-semibold text-decoration-none">Title</a>
-                                <div class="small text-muted" th:text="${#temporals.format(e.startTime, 'd MMM yyyy, h:mm a')}">date</div>
-                            </div>
-                            <span class="badge" th:classappend="${'text-bg-' + e.status.color}" th:text="${e.status.label}">Status</span>
-                        </li>
-                    </ul>
+                <div class="card">
+                    <th:block th:if="${#lists.isEmpty(myEvents)}"><div th:replace="~{fragments/layout :: empty('bi-calendar-plus', 'No events yet', 'Create your first event and it will show up here.')}"></div></th:block>
+                    <div class="list-row" th:each="e : ${myEvents}" th:classappend="${e.category.cssClass}">
+                        <div class="mini-date">
+                            <span class="m" th:text="${#temporals.format(e.startTime, 'MMM')}">Dec</span>
+                            <span class="d" th:text="${#temporals.format(e.startTime, 'd')}">1</span>
+                        </div>
+                        <div class="min-w-0 flex-grow-1">
+                            <a th:href="@{/events/{id}(id=${e.id})}" th:text="${e.title}" class="fw-semibold text-body-emphasis text-truncate d-block">Title</a>
+                            <div class="small text-muted" th:text="${#temporals.format(e.startTime, 'EEE, h:mm a') + ' · ' + e.venue.name}">date</div>
+                        </div>
+                        <span class="badge" th:classappend="${'soft-' + e.status.color}" th:text="${e.status.label}">Status</span>
+                    </div>
                 </div>
             </th:block>
         </div>
 
         <div class="col-lg-4">
-            <h2 class="h5 mb-3">My upcoming registrations</h2>
-            <div class="card border-0 shadow-sm mb-4">
-                <div th:if="${#lists.isEmpty(myRegistrations)}" class="card-body text-muted small">
-                    You haven't registered for any upcoming events.
-                </div>
-                <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(myRegistrations)}">
-                    <li class="list-group-item" th:each="r : ${myRegistrations}">
-                        <a th:href="@{/events/{id}(id=${r.event.id})}" class="fw-semibold text-decoration-none" th:text="${r.event.title}">Title</a>
-                        <div class="d-flex justify-content-between small">
-                            <span class="text-muted" th:text="${#temporals.format(r.event.startTime, 'd MMM, h:mm a')}">date</span>
-                            <span class="badge" th:classappend="${'text-bg-' + r.status.color}" th:text="${r.status.label}">Status</span>
-                        </div>
-                    </li>
-                </ul>
-                <div class="card-footer bg-white border-0 text-end">
-                    <a th:href="@{/my/registrations}" class="small">My tickets <i class="bi bi-arrow-right"></i></a>
+            <div class="section-title"><h2>My tickets</h2><a th:href="@{/my/registrations}">View all</a></div>
+            <div class="card mb-4">
+                <th:block th:if="${#lists.isEmpty(myRegistrations)}"><div th:replace="~{fragments/layout :: empty('bi-ticket-perforated', 'No tickets yet', 'Register for an event and your tickets appear here.')}"></div></th:block>
+                <div class="list-row" th:each="r : ${myRegistrations}" th:classappend="${r.event.category.cssClass}">
+                    <div class="mini-date">
+                        <span class="m" th:text="${#temporals.format(r.event.startTime, 'MMM')}">Dec</span>
+                        <span class="d" th:text="${#temporals.format(r.event.startTime, 'd')}">1</span>
+                    </div>
+                    <div class="min-w-0 flex-grow-1">
+                        <a th:href="@{/events/{id}(id=${r.event.id})}" class="fw-semibold text-body-emphasis text-truncate d-block" th:text="${r.event.title}">Title</a>
+                        <div class="small text-muted" th:text="${#temporals.format(r.event.startTime, 'h:mm a') + ' · ' + r.event.venue.name}">time</div>
+                    </div>
+                    <span class="badge" th:classappend="${'soft-' + r.status.color}" th:text="${r.status.label}">Status</span>
                 </div>
             </div>
 
-            <h2 class="h5 mb-3">Latest notifications</h2>
-            <div class="card border-0 shadow-sm">
-                <div th:if="${#lists.isEmpty(notifications)}" class="card-body text-muted small">No notifications yet.</div>
-                <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(notifications)}">
-                    <li class="list-group-item small" th:each="n : ${notifications}" th:classappend="${!n.read} ? 'notification-unread'">
-                        <i class="bi me-1 text-primary" th:classappend="${n.type.icon}"></i>
-                        <span class="fw-semibold" th:text="${n.title}">Title</span>
-                        <div class="text-muted" th:text="${#temporals.format(n.createdAt, 'd MMM, h:mm a')}">time</div>
-                    </li>
-                </ul>
-                <div class="card-footer bg-white border-0 text-end">
-                    <a th:href="@{/notifications}" class="small">All notifications <i class="bi bi-arrow-right"></i></a>
+            <div class="section-title"><h2>Latest updates</h2><a th:href="@{/notifications}">View all</a></div>
+            <div class="card">
+                <th:block th:if="${#lists.isEmpty(notifications)}"><div th:replace="~{fragments/layout :: empty('bi-bell', 'All quiet', 'You have no notifications yet.')}"></div></th:block>
+                <div class="notif" th:each="n : ${notifications}" th:classappend="${!n.read} ? 'unread'">
+                    <span class="notif-icon"><i class="bi" th:classappend="${n.type.icon}"></i></span>
+                    <div class="min-w-0">
+                        <div class="notif-title small" th:text="${n.title}">Title</div>
+                        <div class="notif-time" th:text="${#temporals.format(n.createdAt, 'd MMM, h:mm a')}">time</div>
+                    </div>
                 </div>
             </div>
         </div>

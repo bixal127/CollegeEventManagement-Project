@@ -60,11 +60,11 @@ users ─┬─< events >── venues
    ```
 3. Open http://localhost:8080. The `campus_events` database, its tables and demo data are created automatically.
 
-| Demo account | Email | Password |
+| Demo account | Login ID | Password |
 |---|---|---|
-| Admin | admin@campus.edu | Admin@123 |
-| Faculty | faculty@campus.edu | Faculty@123 |
-| Student | student@campus.edu | Student@123 |
+| Admin | Admin | Admin123 |
+| Faculty | Faculty | Faculty123 |
+| Student | User | User1234 |
 
 The demo data includes an event happening **today** ("AI & Careers Seminar") to try QR check-in, a nearly
 full workshop with a waitlist, past events with feedback, and an event waiting for approval.

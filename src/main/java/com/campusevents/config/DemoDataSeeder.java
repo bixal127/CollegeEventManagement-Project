@@ -59,10 +59,10 @@ public class DemoDataSeeder implements ApplicationRunner {
         LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.HOURS);
 
         // ---------- users ----------
-        User admin = user("Campus Admin", "admin@campus.edu", "Admin@123", Role.ADMIN, "Administration");
-        User faculty = user("Dr. Maya Collins", "faculty@campus.edu", "Faculty@123", Role.FACULTY, "Computer Science");
+        User admin = user("Campus Admin", "Admin", "Admin123", Role.ADMIN, "Administration");
+        User faculty = user("Dr. Maya Collins", "Faculty", "Faculty123", Role.FACULTY, "Computer Science");
         User faculty2 = user("Prof. Daniel Okafor", "daniel@campus.edu", "Faculty@123", Role.FACULTY, "Fine Arts");
-        User student = user("Alex Rivera", "student@campus.edu", "Student@123", Role.STUDENT, "Computer Science");
+        User student = user("Alex Rivera", "User", "User1234", Role.STUDENT, "Computer Science");
         List<User> students = new ArrayList<>(List.of(student,
                 user("Priya Nair", "priya@campus.edu", "Student@123", Role.STUDENT, "Computer Science"),
                 user("Sam Wilson", "sam@campus.edu", "Student@123", Role.STUDENT, "Business"),
@@ -159,8 +159,8 @@ public class DemoDataSeeder implements ApplicationRunner {
         notifications.save(new Notification(student, cancelled, NotificationType.EVENT_CANCELLED,
                 "Event cancelled: " + cancelled.getTitle(), "Sorry, this event has been cancelled."));
 
-        log.info("Demo data ready. Sign in as admin@campus.edu / Admin@123, faculty@campus.edu / Faculty@123 "
-                + "or student@campus.edu / Student@123");
+        log.info("Demo data ready. Sign in as Admin / Admin123, Faculty / Faculty123 "
+                + "or User / User1234");
     }
 
     private User user(String name, String email, String password, Role role, String department) {

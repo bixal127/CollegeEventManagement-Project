@@ -3,81 +3,101 @@
 <head th:replace="~{fragments/layout :: head(${event == null ? 'Create event' : 'Edit event'})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container py-4" style="max-width: 900px">
-    <a th:href="${event == null} ? @{/organizer/events} : @{/events/{id}(id=${event.id})}" class="small text-decoration-none">
-        <i class="bi bi-arrow-left"></i> Back</a>
-    <h1 class="h3 mt-2 mb-1" th:text="${event == null ? 'Create event' : 'Edit event'}">Create event</h1>
-    <p class="text-muted" th:if="${event == null and !me.admin}">Your event will be published after an administrator approves it.</p>
-    <p class="text-muted" th:if="${event != null and event.published}">
-        If you change the venue or time, everyone registered will be notified by email.</p>
+<main class="container py-4" style="max-width: 1000px">
+    <a th:href="${event == null} ? @{/organizer/events} : @{/events/{id}(id=${event.id})}" class="back-link mb-2">
+        <i class="bi bi-arrow-left"></i>Back</a>
+    <div class="page-header">
+        <div>
+            <h1 th:text="${event == null ? 'Create event' : 'Edit event'}">Create event</h1>
+            <p th:if="${event == null and !me.admin}">Your event will be published after an administrator approves it.</p>
+            <p th:if="${event == null and me.admin}">As an administrator, your event is published immediately.</p>
+            <p th:if="${event != null and event.published}">If you change the venue or time, everyone registered will be emailed.</p>
+        </div>
+    </div>
 
-    <div th:if="${error}" class="alert alert-danger"><i class="bi bi-exclamation-triangle me-1"></i><span th:text="${error}"></span></div>
+    <div th:if="${error}" class="alert alert-danger d-flex align-items-center"><i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span></div>
 
     <form th:action="${event == null} ? @{/organizer/events/new} : @{/organizer/events/{id}/edit(id=${event.id})}"
-          th:object="${form}" method="post" class="card border-0 shadow-sm" novalidate>
-        <div class="card-body p-4">
-            <div class="mb-3">
-                <label class="form-label" for="title">Title *</label>
-                <input class="form-control" th:field="*{title}" th:errorclass="is-invalid" maxlength="150">
-                <div class="invalid-feedback" th:errors="*{title}"></div>
-            </div>
-            <div class="mb-3">
-                <label class="form-label" for="description">Description *</label>
-                <textarea class="form-control" th:field="*{description}" th:errorclass="is-invalid" rows="5" maxlength="5000"></textarea>
-                <div class="invalid-feedback" th:errors="*{description}"></div>
-            </div>
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label class="form-label" for="category">Category *</label>
-                    <select class="form-select" th:field="*{category}" th:errorclass="is-invalid">
-                        <option value="">Choose…</option>
-                        <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}">Category</option>
-                    </select>
-                    <div class="invalid-feedback" th:errors="*{category}"></div>
+          th:object="${form}" method="post" novalidate>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-body p-4">
+                        <h2 class="h6 mb-3"><i class="bi bi-info-circle me-2 text-primary"></i>Basics</h2>
+                        <div class="mb-3">
+                            <label class="form-label" for="title">Title</label>
+                            <input class="form-control" th:field="*{title}" th:errorclass="is-invalid" maxlength="150" placeholder="e.g. Intro to Machine Learning">
+                            <div class="invalid-feedback" th:errors="*{title}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="description">Description</label>
+                            <textarea class="form-control" th:field="*{description}" th:errorclass="is-invalid" rows="6" maxlength="5000"
+                                      placeholder="What will happen, who it's for, what to bring…"></textarea>
+                            <div class="invalid-feedback" th:errors="*{description}"></div>
+                        </div>
+                        <div>
+                            <label class="form-label" for="category">Category</label>
+                            <select class="form-select" th:field="*{category}" th:errorclass="is-invalid">
+                                <option value="">Choose a category…</option>
+                                <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}">Category</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{category}"></div>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-md-6 mb-3">
-                    <label class="form-label" for="venueId">Venue *</label>
-                    <select class="form-select" th:field="*{venueId}" th:errorclass="is-invalid">
-                        <option value="">Choose…</option>
-                        <option th:each="v : ${venues}" th:value="${v.id}" th:attr="data-capacity=${v.capacity}"
-                                th:text="${v.name + ' (' + v.capacity + ' seats)'}">Venue</option>
-                    </select>
-                    <div class="invalid-feedback" th:errors="*{venueId}"></div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label class="form-label" for="startTime">Starts *</label>
-                    <input type="datetime-local" class="form-control" th:field="*{startTime}" th:errorclass="is-invalid">
-                    <div class="invalid-feedback" th:errors="*{startTime}"></div>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label class="form-label" for="endTime">Ends *</label>
-                    <input type="datetime-local" class="form-control" th:field="*{endTime}" th:errorclass="is-invalid">
-                    <div class="invalid-feedback" th:errors="*{endTime}"></div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label class="form-label" for="registrationDeadline">Registration closes</label>
-                    <input type="datetime-local" class="form-control" th:field="*{registrationDeadline}" th:errorclass="is-invalid">
-                    <div class="invalid-feedback" th:errors="*{registrationDeadline}"></div>
-                    <div class="form-text">Leave empty to keep registration open until the event starts.</div>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label class="form-label" for="capacity">Capacity *</label>
-                    <input type="number" min="1" class="form-control" th:field="*{capacity}" th:errorclass="is-invalid">
-                    <div class="invalid-feedback" th:errors="*{capacity}"></div>
-                    <div class="form-text" id="capacityHint">When the event is full, new sign-ups join a waitlist.</div>
+
+                <div class="card">
+                    <div class="card-body p-4">
+                        <h2 class="h6 mb-3"><i class="bi bi-calendar-week me-2 text-primary"></i>Schedule</h2>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="startTime">Starts</label>
+                                <input type="datetime-local" class="form-control" th:field="*{startTime}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{startTime}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="endTime">Ends</label>
+                                <input type="datetime-local" class="form-control" th:field="*{endTime}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{endTime}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="registrationDeadline">Registration closes <span class="text-muted fw-normal">(optional)</span></label>
+                                <input type="datetime-local" class="form-control" th:field="*{registrationDeadline}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{registrationDeadline}"></div>
+                                <div class="form-text">Leave empty to keep registration open until the event starts.</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="alert alert-info small mb-0">
-                <i class="bi bi-shield-check me-1"></i>The system checks that the venue isn't already booked for an overlapping time.
+
+            <div class="col-lg-4">
+                <div class="card mb-4">
+                    <div class="card-body p-4">
+                        <h2 class="h6 mb-3"><i class="bi bi-geo-alt me-2 text-primary"></i>Venue &amp; seats</h2>
+                        <div class="mb-3">
+                            <label class="form-label" for="venueId">Venue</label>
+                            <select class="form-select" th:field="*{venueId}" th:errorclass="is-invalid">
+                                <option value="">Choose a venue…</option>
+                                <option th:each="v : ${venues}" th:value="${v.id}" th:attr="data-capacity=${v.capacity}"
+                                        th:text="${v.name + ' (' + v.capacity + ')'}">Venue</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{venueId}"></div>
+                        </div>
+                        <div>
+                            <label class="form-label" for="capacity">Capacity</label>
+                            <input type="number" min="1" class="form-control" th:field="*{capacity}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{capacity}"></div>
+                            <div class="form-text" id="capacityHint">When the event is full, new sign-ups join a waitlist.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-info small">
+                    <i class="bi bi-shield-check me-1"></i>We check that the venue isn't already booked at an overlapping time.
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100"
+                        th:text="${event == null ? (me.admin ? 'Publish event' : 'Submit for approval') : 'Save changes'}">Save</button>
             </div>
-        </div>
-        <div class="card-footer bg-white border-0 p-4 pt-0 text-end">
-            <button type="submit" class="btn btn-primary px-4"
-                    th:text="${event == null ? (me.admin ? 'Publish event' : 'Submit for approval') : 'Save changes'}">Save</button>
         </div>
     </form>
 </main>

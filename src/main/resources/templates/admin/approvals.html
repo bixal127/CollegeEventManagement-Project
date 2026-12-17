@@ -3,44 +3,52 @@
 <head th:replace="~{fragments/layout :: head('Approvals')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container py-4" style="max-width: 960px">
+<main class="container py-4" style="max-width: 980px">
     <div th:replace="~{fragments/layout :: flash}"></div>
-    <h1 class="h3 mb-3">Events awaiting approval</h1>
-
-    <div th:if="${#lists.isEmpty(events)}" class="card card-body border-0 shadow-sm text-center text-muted py-5">
-        <i class="bi bi-inbox fs-1"></i><p class="mb-0 mt-2">All caught up. Nothing to review.</p>
+    <div class="page-header">
+        <div>
+            <h1>Approvals</h1>
+            <p>Events submitted by faculty, waiting for your review.</p>
+        </div>
     </div>
 
-    <div class="card border-0 shadow-sm mb-3" th:each="e : ${events}">
-        <div class="card-body p-4">
-            <div class="d-flex flex-wrap justify-content-between gap-2">
-                <div>
-                    <span class="badge rounded-pill" th:classappend="${'text-bg-' + e.category.color}" th:text="${e.category.label}">Category</span>
-                    <h2 class="h5 mt-2 mb-1"><a th:href="@{/events/{id}(id=${e.id})}" class="text-decoration-none" th:text="${e.title}">Title</a></h2>
-                    <div class="small text-muted">
-                        <i class="bi bi-clock me-1"></i><span th:text="${#temporals.format(e.startTime, 'EEE, d MMM yyyy · h:mm a')}">when</span>
-                        · <i class="bi bi-geo-alt me-1"></i><span th:text="${e.venue.name}">venue</span>
-                        · <i class="bi bi-people me-1"></i><span th:text="${e.capacity}">0</span> seats
+    <div th:if="${#lists.isEmpty(events)}" class="card">
+        <div th:replace="~{fragments/layout :: empty('bi-inbox', 'All caught up', 'There are no events waiting for approval.')}"></div>
+    </div>
+
+    <div class="card mb-3 overflow-hidden" th:each="e : ${events}" th:classappend="${e.category.cssClass}">
+        <div class="d-flex">
+            <div style="width:6px;background:linear-gradient(180deg,var(--cat-from),var(--cat-to))"></div>
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between gap-3">
+                    <div class="min-w-0">
+                        <span class="cat-badge"><span class="cat-dot"></span><span th:text="${e.category.label}">Category</span></span>
+                        <h2 class="h5 mt-2 mb-2"><a th:href="@{/events/{id}(id=${e.id})}" class="text-body-emphasis" th:text="${e.title}">Title</a></h2>
+                        <div class="d-flex flex-wrap gap-3 small text-muted">
+                            <span><i class="bi bi-calendar-event me-1"></i><span th:text="${#temporals.format(e.startTime, 'EEE, d MMM yyyy · h:mm a')}">when</span></span>
+                            <span><i class="bi bi-geo-alt me-1"></i><span th:text="${e.venue.name}">venue</span></span>
+                            <span><i class="bi bi-people me-1"></i><span th:text="${e.capacity}">0</span> seats</span>
+                            <span><i class="bi bi-person-badge me-1"></i><span th:text="${e.createdBy.fullName}">name</span></span>
+                        </div>
                     </div>
-                    <div class="small text-muted"><i class="bi bi-person-badge me-1"></i>Submitted by <span th:text="${e.createdBy.fullName}">name</span></div>
+                    <div class="d-flex gap-2 align-items-start">
+                        <form th:action="@{/admin/events/{id}/approve(id=${e.id})}" method="post">
+                            <button class="btn btn-success" type="submit"><i class="bi bi-check2 me-1"></i>Approve</button>
+                        </form>
+                        <button class="btn btn-white text-danger" type="button" data-bs-toggle="collapse"
+                                th:data-bs-target="${'#reject' + e.id}"><i class="bi bi-x-lg me-1"></i>Reject</button>
+                    </div>
                 </div>
-                <div class="d-flex gap-2 align-items-start">
-                    <form th:action="@{/admin/events/{id}/approve(id=${e.id})}" method="post">
-                        <button class="btn btn-success" type="submit"><i class="bi bi-check2 me-1"></i>Approve</button>
-                    </form>
-                    <button class="btn btn-outline-danger" type="button" data-bs-toggle="collapse"
-                            th:data-bs-target="${'#reject' + e.id}"><i class="bi bi-x me-1"></i>Reject</button>
-                </div>
+                <p class="mt-3 mb-0 pre-line small" th:text="${e.description}">Description</p>
+                <form class="collapse mt-3" th:id="${'reject' + e.id}" th:action="@{/admin/events/{id}/reject(id=${e.id})}" method="post">
+                    <label class="form-label" th:for="${'reason' + e.id}">Reason (sent to the organiser)</label>
+                    <div class="input-group">
+                        <input class="form-control" th:id="${'reason' + e.id}" name="reason" required maxlength="500"
+                               placeholder="e.g. Please choose a weekday slot">
+                        <button class="btn btn-danger" type="submit">Reject event</button>
+                    </div>
+                </form>
             </div>
-            <p class="mt-3 mb-0 pre-line small" th:text="${e.description}">Description</p>
-            <form class="collapse mt-3" th:id="${'reject' + e.id}" th:action="@{/admin/events/{id}/reject(id=${e.id})}" method="post">
-                <label class="form-label small" th:for="${'reason' + e.id}">Reason (sent to the organiser)</label>
-                <div class="input-group">
-                    <input class="form-control" th:id="${'reason' + e.id}" name="reason" required maxlength="500"
-                           placeholder="e.g. Please choose a weekday slot">
-                    <button class="btn btn-danger" type="submit">Reject event</button>
-                </div>
-            </form>
         </div>
     </div>
 </main>

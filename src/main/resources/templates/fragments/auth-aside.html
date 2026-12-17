@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Brand panel shown on the left of the sign-in and sign-up pages. */-->
+<aside th:fragment="aside" class="auth-aside">
+    <a th:replace="~{fragments/layout :: brand}"></a>
+
+    <div>
+        <h2 class="mb-3">Every campus event, in one place.</h2>
+        <p class="opacity-75 mb-4" style="max-width: 440px">
+            Discover workshops, fests and seminars, grab your seat in one click, and never miss a venue change again.
+        </p>
+        <div class="feature-row">
+            <span class="ic"><i class="bi bi-bell"></i></span>
+            <div><strong>Instant notifications</strong><span>Confirmations, reminders and changes by email and in-app.</span></div>
+        </div>
+        <div class="feature-row">
+            <span class="ic"><i class="bi bi-qr-code"></i></span>
+            <div><strong>QR ticket check-in</strong><span>Show your code at the door. No paper lists.</span></div>
+        </div>
+        <div class="feature-row">
+            <span class="ic"><i class="bi bi-hourglass-split"></i></span>
+            <div><strong>Smart waitlist</strong><span>Full event? You get the next free seat automatically.</span></div>
+        </div>
+    </div>
+
+    <div class="mock-card cat-cultural d-none d-xl-block align-self-end">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="cat-badge"><span class="cat-dot"></span>Cultural</span>
+            <span class="badge soft-success ms-auto">Registered</span>
+        </div>
+        <div class="fw-bold">Annual Cultural Fest</div>
+        <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>Main Auditorium · 4:00 PM</div>
+        <div class="seat-bar mt-2"><span style="width: 72%"></span></div>
+    </div>
+</aside>
+</body>
+</html>

@@ -5,64 +5,96 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <main class="container py-4"
       th:with="started=${event.hasStarted(now)}, ended=${event.hasEnded(now)}, full=${seatsTaken >= event.capacity},
-               rs=${registration != null ? registration.status.name() : 'NONE'}">
+               rs=${registration != null ? registration.status.name() : 'NONE'}, st=${event.status.name()}">
     <div th:replace="~{fragments/layout :: flash}"></div>
 
-    <a th:href="@{/events}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> All events</a>
+    <!-- Banner -->
+    <section class="event-hero mb-4" th:classappend="${event.category.cssClass}">
+        <i class="bi bg-icon" th:classappend="${event.category.icon}"></i>
+        <a th:href="@{/events}" class="back-link mb-3"><i class="bi bi-arrow-left"></i>All events</a>
+        <div class="d-flex flex-wrap gap-2 mb-2">
+            <span class="hero-pill" th:text="${event.category.label}">Category</span>
+            <span th:if="${st != 'PUBLISHED'}" class="hero-pill" th:text="${event.status.label}">Status</span>
+            <span th:if="${ended and event.published}" class="hero-pill">Finished</span>
+        </div>
+        <h1 class="fw-bold mb-3" th:text="${event.title}">Title</h1>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="hero-chip"><i class="bi bi-calendar-event"></i>
+                <span th:text="${#temporals.format(event.startTime, 'EEE, d MMM yyyy')}">date</span></span>
+            <span class="hero-chip"><i class="bi bi-clock"></i>
+                <span th:text="${#temporals.format(event.startTime, 'h:mm a') + ' – ' + #temporals.format(event.endTime, 'h:mm a')}">time</span></span>
+            <span class="hero-chip"><i class="bi bi-geo-alt"></i><span th:text="${event.venue.name}">Venue</span></span>
+        </div>
+    </section>
 
-    <div th:if="${event.status.name() == 'CANCELLED'}" class="alert alert-secondary mt-3">
-        <i class="bi bi-calendar-x me-1"></i><strong>This event has been cancelled.</strong>
+    <div th:if="${st == 'CANCELLED'}" class="alert alert-secondary d-flex align-items-center">
+        <i class="bi bi-calendar-x me-2 fs-5"></i><strong>This event has been cancelled.</strong>
     </div>
-    <div th:if="${event.status.name() == 'PENDING_APPROVAL'}" class="alert alert-warning mt-3">
-        <i class="bi bi-hourglass-split me-1"></i>This event is waiting for administrator approval and is only visible to you and the admins.
+    <div th:if="${st == 'PENDING_APPROVAL'}" class="alert alert-warning d-flex align-items-center">
+        <i class="bi bi-hourglass-split me-2 fs-5"></i>This event is waiting for administrator approval and is only visible to you and the admins.
     </div>
-    <div th:if="${event.status.name() == 'REJECTED'}" class="alert alert-danger mt-3">
-        <i class="bi bi-x-circle me-1"></i><strong>Not approved.</strong>
-        <span th:text="${event.rejectionReason}">Reason</span>
-        Edit the event to resubmit it.
+    <div th:if="${st == 'REJECTED'}" class="alert alert-danger">
+        <i class="bi bi-x-circle me-1"></i><strong>Not approved:</strong>
+        <span th:text="${event.rejectionReason}">Reason</span> Edit the event to resubmit it.
     </div>
 
-    <div class="row g-4 mt-1">
+    <div class="row g-4">
         <div class="col-lg-8">
-            <div class="card border-0 shadow-sm overflow-hidden">
-                <div class="event-card-stripe" th:classappend="${'bg-' + event.category.color}"></div>
+            <div class="card mb-4">
                 <div class="card-body p-4">
-                    <span class="badge rounded-pill" th:classappend="${'text-bg-' + event.category.color}" th:text="${event.category.label}">Category</span>
-                    <span th:if="${ended and event.published}" class="badge rounded-pill text-bg-light border ms-1">Finished</span>
-                    <h1 class="h2 mt-2" th:text="${event.title}">Title</h1>
-                    <ul class="list-unstyled text-muted mb-4">
-                        <li class="mb-1"><i class="bi bi-clock me-2"></i>
-                            <span th:text="${#temporals.format(event.startTime, 'EEEE, d MMMM yyyy · h:mm a')}">start</span> –
-                            <span th:text="${#temporals.format(event.startTime, 'yyyyMMdd') == #temporals.format(event.endTime, 'yyyyMMdd')}
-                                    ? ${#temporals.format(event.endTime, 'h:mm a')}
-                                    : ${#temporals.format(event.endTime, 'EEEE, d MMMM yyyy · h:mm a')}">end</span>
-                        </li>
-                        <li class="mb-1"><i class="bi bi-geo-alt me-2"></i><span th:text="${event.venue.name}">Venue</span>
-                            <span th:if="${event.venue.location}" th:text="${'· ' + event.venue.location}"></span></li>
-                        <li class="mb-1"><i class="bi bi-person-badge me-2"></i>Organised by <span th:text="${event.createdBy.fullName}">Organiser</span></li>
-                        <li><i class="bi bi-calendar-check me-2"></i>Registration closes
-                            <span th:text="${#temporals.format(event.registrationDeadline, 'd MMM yyyy, h:mm a')}">deadline</span></li>
-                    </ul>
-                    <h2 class="h6 text-uppercase text-muted">About this event</h2>
+                    <div class="row g-4 mb-4">
+                        <div class="col-sm-6">
+                            <div class="info-tile">
+                                <span class="ic"><i class="bi bi-calendar-event"></i></span>
+                                <div><div class="k">When</div>
+                                    <div class="v" th:text="${#temporals.format(event.startTime, 'EEEE, d MMMM yyyy')}">date</div>
+                                    <div class="small text-muted"
+                                         th:text="${#temporals.format(event.startTime, 'h:mm a') + ' – ' + (#temporals.format(event.startTime, 'yyyyMMdd') == #temporals.format(event.endTime, 'yyyyMMdd')
+                                                 ? #temporals.format(event.endTime, 'h:mm a') : #temporals.format(event.endTime, 'd MMM, h:mm a'))}">time</div></div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="info-tile">
+                                <span class="ic"><i class="bi bi-geo-alt"></i></span>
+                                <div><div class="k">Where</div>
+                                    <div class="v" th:text="${event.venue.name}">Venue</div>
+                                    <div class="small text-muted" th:if="${event.venue.location}" th:text="${event.venue.location}">location</div></div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="info-tile">
+                                <span class="ic"><i class="bi bi-person-badge"></i></span>
+                                <div><div class="k">Organiser</div><div class="v" th:text="${event.createdBy.fullName}">Organiser</div></div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="info-tile">
+                                <span class="ic"><i class="bi bi-door-closed"></i></span>
+                                <div><div class="k">Registration closes</div>
+                                    <div class="v" th:text="${#temporals.format(event.registrationDeadline, 'd MMM yyyy, h:mm a')}">deadline</div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <h2 class="h5 mb-2">About this event</h2>
                     <p class="pre-line mb-0" th:text="${event.description}">Description</p>
                 </div>
             </div>
 
             <!-- Feedback -->
-            <div class="card border-0 shadow-sm mt-4" id="feedback">
+            <div class="card" id="feedback">
                 <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h2 class="h5 mb-0">Feedback</h2>
-                        <div th:if="${averageRating != null}">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="h5 mb-0">Ratings &amp; feedback</h2>
+                        <div th:if="${averageRating != null}" class="d-flex align-items-center gap-2">
+                            <span class="fs-4 fw-bold text-body-emphasis" th:text="${#numbers.formatDecimal(averageRating, 1, 1)}">4.5</span>
                             <span th:replace="~{fragments/layout :: stars(${averageRating})}"></span>
-                            <strong class="ms-1" th:text="${#numbers.formatDecimal(averageRating, 1, 1)}">4.5</strong>
-                            <span class="text-muted small" th:text="${'(' + #lists.size(feedback) + ')'}">(3)</span>
+                            <span class="text-muted small" th:text="${#lists.size(feedback) + (#lists.size(feedback) == 1 ? ' review' : ' reviews')}">3 reviews</span>
                         </div>
                     </div>
 
                     <form th:if="${canLeaveFeedback}" th:action="@{/events/{id}/feedback(id=${event.id})}" th:object="${feedbackForm}"
-                          method="post" class="border rounded-3 p-3 mb-4 bg-light">
-                        <p class="fw-semibold mb-2">You attended this event. How was it?</p>
+                          method="post" class="rounded-4 p-3 mb-3" style="background:#f7f7ff;border:1px solid #e3e5ff">
+                        <p class="fw-semibold text-body-emphasis mb-1">You attended this event. How was it?</p>
                         <div class="rating-input mb-2">
                             <th:block th:each="i : ${#numbers.sequence(5, 1, -1)}">
                                 <input type="radio" name="rating" th:id="${'star' + i}" th:value="${i}" required>
@@ -75,90 +107,99 @@
                     </form>
 
                     <p th:if="${#lists.isEmpty(feedback)}" class="text-muted mb-0">
-                        No feedback yet. Attendees can rate the event after they have been checked in.
+                        No feedback yet. Attendees can rate the event after they've been checked in.
                     </p>
-                    <div th:each="f : ${feedback}" class="border-top py-3">
-                        <div class="d-flex justify-content-between">
-                            <strong th:text="${f.user.fullName}">Name</strong>
+                    <div th:each="f : ${feedback}" class="review d-flex gap-3">
+                        <span class="avatar" th:text="${#strings.substring(f.user.fullName, 0, 1)}">A</span>
+                        <div class="flex-grow-1">
+                            <div class="d-flex flex-wrap justify-content-between gap-2">
+                                <strong class="text-body-emphasis" th:text="${f.user.fullName}">Name</strong>
+                                <span class="small text-muted" th:text="${#temporals.format(f.createdAt, 'd MMM yyyy')}">date</span>
+                            </div>
                             <span th:replace="~{fragments/layout :: stars(${f.rating})}"></span>
+                            <p class="mb-0 mt-1 pre-line" th:if="${f.comment}" th:text="${f.comment}">Comment</p>
                         </div>
-                        <p class="mb-1 pre-line" th:if="${f.comment}" th:text="${f.comment}">Comment</p>
-                        <small class="text-muted" th:text="${#temporals.format(f.createdAt, 'd MMM yyyy')}">date</small>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="col-lg-4">
-            <!-- Registration -->
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body p-4">
-                    <h2 class="h5">Registration</h2>
-                    <div class="d-flex justify-content-between small mb-1">
-                        <span><span th:text="${seatsTaken}">0</span> / <span th:text="${event.capacity}">0</span> seats taken</span>
-                        <span th:if="${waitlistSize > 0}" class="text-warning-emphasis"><span th:text="${waitlistSize}">0</span> waiting</span>
-                    </div>
-                    <div class="progress mb-3" role="progressbar" style="height: 8px"
-                         th:aria-valuenow="${seatsTaken}" aria-valuemin="0" th:aria-valuemax="${event.capacity}">
-                        <div class="progress-bar" th:classappend="${full} ? 'bg-warning'"
-                             th:style="${'width:' + (seatsTaken * 100 / event.capacity) + '%'}"></div>
-                    </div>
-
-                    <th:block th:switch="${rs}">
-                        <div th:case="'REGISTERED'">
-                            <div class="alert alert-success py-2"><i class="bi bi-ticket-perforated me-1"></i>You're registered.</div>
-                            <a th:href="@{/my/registrations}" class="btn btn-outline-primary w-100 mb-2"><i class="bi bi-qr-code me-1"></i>View my QR ticket</a>
-                            <form th:unless="${started}" th:action="@{/events/{id}/cancel-registration(id=${event.id})}" method="post"
-                                  onsubmit="return confirm('Cancel your registration? Your seat will go to the next person on the waitlist.');">
-                                <button class="btn btn-link text-danger w-100 btn-sm" type="submit">Cancel registration</button>
-                            </form>
-                        </div>
-                        <div th:case="'WAITLISTED'">
-                            <div class="alert alert-warning py-2"><i class="bi bi-hourglass-split me-1"></i>
-                                You're <strong th:text="${'#' + waitlistPosition}">#1</strong> on the waitlist. You'll get a seat automatically if one opens up.</div>
-                            <form th:unless="${started}" th:action="@{/events/{id}/cancel-registration(id=${event.id})}" method="post">
-                                <button class="btn btn-outline-secondary w-100 btn-sm" type="submit">Leave waitlist</button>
-                            </form>
-                        </div>
-                        <div th:case="'ATTENDED'" class="alert alert-primary py-2 mb-0">
-                            <i class="bi bi-patch-check me-1"></i>You attended this event.
-                            <a th:if="${canLeaveFeedback}" href="#feedback">Leave feedback</a>
-                        </div>
-                        <div th:case="*">
-                            <form th:if="${event.isRegistrationOpen(now)}" th:action="@{/events/{id}/register(id=${event.id})}" method="post">
-                                <button th:unless="${full}" class="btn btn-primary w-100 py-2" type="submit">
-                                    <i class="bi bi-check2-circle me-1"></i>Register now</button>
-                                <button th:if="${full}" class="btn btn-warning w-100 py-2" type="submit">
-                                    <i class="bi bi-hourglass-split me-1"></i>Event full: join waitlist</button>
-                            </form>
-                            <div th:unless="${event.isRegistrationOpen(now)}" class="alert alert-light border py-2 mb-0 text-muted">
-                                <i class="bi bi-lock me-1"></i>
-                                <span th:text="${event.status.name() == 'CANCELLED' ? 'This event was cancelled.'
-                                        : (!event.published ? 'Registration opens once the event is approved.'
-                                        : (ended ? 'This event has finished.' : 'Registration is closed.'))}">Closed</span>
+            <div class="sticky-side">
+                <!-- Registration -->
+                <div class="card mb-4">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-end mb-2">
+                            <div>
+                                <div class="small text-muted fw-semibold">Seats available</div>
+                                <div class="seats-number">
+                                    <span th:text="${event.capacity - seatsTaken > 0 ? event.capacity - seatsTaken : 0}">0</span><span
+                                        class="fs-6 text-muted fw-semibold" th:text="${' / ' + event.capacity}">/ 0</span>
+                                </div>
                             </div>
+                            <span th:if="${waitlistSize > 0}" class="badge soft-warning" th:text="${waitlistSize + ' waiting'}">0 waiting</span>
                         </div>
-                    </th:block>
+                        <div class="seat-bar mb-4" th:classappend="${event.category.cssClass}" style="height:8px">
+                            <span th:style="${'width:' + (seatsTaken * 100 / event.capacity > 100 ? 100 : seatsTaken * 100 / event.capacity) + '%'}"></span>
+                        </div>
 
-                    <a th:if="${event.published and !ended}" class="btn btn-light border w-100 btn-sm mt-3" target="_blank" rel="noopener"
-                       th:href="@{https://calendar.google.com/calendar/render(action='TEMPLATE', text=${event.title},
-                                dates=${#temporals.format(event.startTime, 'yyyyMMdd''T''HHmmss') + '/' + #temporals.format(event.endTime, 'yyyyMMdd''T''HHmmss')},
-                                location=${event.venue.name}, details=${event.description})}">
-                        <i class="bi bi-calendar-plus me-1"></i>Add to Google Calendar</a>
+                        <th:block th:switch="${rs}">
+                            <div th:case="'REGISTERED'">
+                                <div class="alert alert-success d-flex align-items-center py-2"><i class="bi bi-ticket-perforated-fill me-2"></i>You're registered</div>
+                                <a th:href="@{/my/registrations}" class="btn btn-primary w-100 mb-2"><i class="bi bi-qr-code me-1"></i>View my QR ticket</a>
+                                <form th:unless="${started}" th:action="@{/events/{id}/cancel-registration(id=${event.id})}" method="post"
+                                      onsubmit="return confirm('Cancel your registration? Your seat will go to the next person on the waitlist.');">
+                                    <button class="btn btn-link text-danger w-100 btn-sm" type="submit">Cancel registration</button>
+                                </form>
+                            </div>
+                            <div th:case="'WAITLISTED'">
+                                <div class="alert alert-warning py-2"><i class="bi bi-hourglass-split me-1"></i>
+                                    You're <strong th:text="${'#' + waitlistPosition}">#1</strong> on the waitlist. You'll get a seat automatically if one opens up.</div>
+                                <form th:unless="${started}" th:action="@{/events/{id}/cancel-registration(id=${event.id})}" method="post">
+                                    <button class="btn btn-white w-100" type="submit">Leave waitlist</button>
+                                </form>
+                            </div>
+                            <div th:case="'ATTENDED'" class="alert alert-primary mb-0">
+                                <i class="bi bi-patch-check-fill me-1"></i>You attended this event.
+                                <a th:if="${canLeaveFeedback}" href="#feedback" class="fw-semibold">Leave feedback</a>
+                            </div>
+                            <div th:case="*">
+                                <form th:if="${event.isRegistrationOpen(now)}" th:action="@{/events/{id}/register(id=${event.id})}" method="post">
+                                    <button th:unless="${full}" class="btn btn-primary btn-lg w-100" type="submit">
+                                        <i class="bi bi-check2-circle me-1"></i>Register now</button>
+                                    <button th:if="${full}" class="btn btn-warning btn-lg w-100" type="submit">
+                                        <i class="bi bi-hourglass-split me-1"></i>Join the waitlist</button>
+                                    <p class="small text-muted text-center mt-2 mb-0" th:if="${full}">The event is full. We'll notify you if a seat opens up.</p>
+                                </form>
+                                <div th:unless="${event.isRegistrationOpen(now)}" class="alert alert-light mb-0">
+                                    <i class="bi bi-lock me-1"></i>
+                                    <span th:text="${st == 'CANCELLED' ? 'This event was cancelled.'
+                                            : (!event.published ? 'Registration opens once the event is approved.'
+                                            : (ended ? 'This event has finished.' : 'Registration is closed.'))}">Closed</span>
+                                </div>
+                            </div>
+                        </th:block>
+
+                        <a th:if="${event.published and !ended}" class="btn btn-white w-100 mt-3" target="_blank" rel="noopener"
+                           th:href="@{https://calendar.google.com/calendar/render(action='TEMPLATE', text=${event.title},
+                                    dates=${#temporals.format(event.startTime, 'yyyyMMdd''T''HHmmss') + '/' + #temporals.format(event.endTime, 'yyyyMMdd''T''HHmmss')},
+                                    location=${event.venue.name}, details=${event.description})}">
+                            <i class="bi bi-calendar-plus me-1"></i>Add to Google Calendar</a>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Organiser tools -->
-            <div class="card border-0 shadow-sm" th:if="${canManage}">
-                <div class="card-body p-4">
-                    <h2 class="h5">Organiser tools</h2>
-                    <div class="d-grid gap-2">
-                        <a th:if="${event.status.name() != 'CANCELLED' and !started}" th:href="@{/organizer/events/{id}/edit(id=${event.id})}"
-                           class="btn btn-outline-primary"><i class="bi bi-pencil me-1"></i>Edit event</a>
-                        <a th:href="@{/organizer/events/{id}/participants(id=${event.id})}" class="btn btn-outline-primary">
-                            <i class="bi bi-people me-1"></i>Participants &amp; check-in</a>
-                        <button th:if="${event.status.name() != 'CANCELLED' and !ended}" class="btn btn-outline-danger" type="button"
-                                data-bs-toggle="modal" data-bs-target="#cancelModal"><i class="bi bi-x-circle me-1"></i>Cancel event</button>
+                <!-- Organiser tools -->
+                <div class="card" th:if="${canManage}">
+                    <div class="card-body p-4">
+                        <h2 class="h6 text-uppercase text-muted mb-3" style="letter-spacing:.06em">Organiser tools</h2>
+                        <div class="d-grid gap-2">
+                            <a th:href="@{/organizer/events/{id}/participants(id=${event.id})}" class="btn btn-soft text-start">
+                                <i class="bi bi-people me-2"></i>Participants &amp; check-in</a>
+                            <a th:if="${st != 'CANCELLED' and !started}" th:href="@{/organizer/events/{id}/edit(id=${event.id})}"
+                               class="btn btn-soft text-start"><i class="bi bi-pencil me-2"></i>Edit event</a>
+                            <button th:if="${st != 'CANCELLED' and !ended}" class="btn btn-white text-danger text-start" type="button"
+                                    data-bs-toggle="modal" data-bs-target="#cancelModal"><i class="bi bi-x-circle me-2"></i>Cancel event</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -166,19 +207,19 @@
     </div>
 
     <div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true" th:if="${canManage}">
-        <div class="modal-dialog">
-            <form class="modal-content" th:action="@{/organizer/events/{id}/cancel(id=${event.id})}" method="post">
-                <div class="modal-header">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content border-0 rounded-4" th:action="@{/organizer/events/{id}/cancel(id=${event.id})}" method="post">
+                <div class="modal-header border-0 pb-0">
                     <h5 class="modal-title">Cancel this event?</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p>Everyone who registered or is on the waitlist will be notified by email. This can't be undone.</p>
+                    <p class="text-muted">Everyone registered or on the waitlist will be notified by email. This can't be undone.</p>
                     <label class="form-label" for="reason">Reason (shown to attendees)</label>
                     <textarea class="form-control" id="reason" name="reason" rows="3" maxlength="300"></textarea>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Keep event</button>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-white" data-bs-dismiss="modal">Keep event</button>
                     <button type="submit" class="btn btn-danger">Cancel event</button>
                 </div>
             </form>

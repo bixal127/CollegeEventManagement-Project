@@ -6,45 +6,53 @@
 <main class="container py-4">
     <div th:replace="~{fragments/layout :: flash}"></div>
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 mb-0">Events</h1>
-        <ul class="nav nav-pills">
-            <li class="nav-item">
-                <a class="nav-link" th:classappend="${!past} ? 'active'"
-                   th:href="@{/events(q=${q}, category=${category})}">Upcoming</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" th:classappend="${past} ? 'active'"
-                   th:href="@{/events(q=${q}, category=${category}, past=true)}">Past</a>
-            </li>
-        </ul>
+    <div class="page-header">
+        <div>
+            <h1>Events</h1>
+            <p th:text="${past} ? 'Look back at events that already happened.' : 'Find something to do this week.'">Find something to do.</p>
+        </div>
+        <div class="segmented">
+            <a th:classappend="${!past} ? 'active'" th:href="@{/events(q=${q}, category=${category})}">Upcoming</a>
+            <a th:classappend="${past} ? 'active'" th:href="@{/events(q=${q}, category=${category}, past=true)}">Past</a>
+        </div>
     </div>
 
-    <form class="card card-body border-0 shadow-sm mb-4" method="get" th:action="@{/events}">
+    <form class="card filter-bar mb-4" method="get" th:action="@{/events}">
         <input type="hidden" name="past" th:value="${past}">
         <div class="row g-2">
             <div class="col-md-7">
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-search"></i></span>
-                    <input type="search" name="q" class="form-control" th:value="${q}" placeholder="Search by title or description">
+                <div class="input-icon">
+                    <i class="bi bi-search"></i>
+                    <input type="search" name="q" class="form-control" th:value="${q}" placeholder="Search by title or description" aria-label="Search">
                 </div>
             </div>
             <div class="col-md-3">
-                <select name="category" class="form-select" aria-label="Category">
-                    <option value="">All categories</option>
-                    <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}"
-                            th:selected="${c == category}">Category</option>
-                </select>
+                <div class="input-icon">
+                    <i class="bi bi-grid"></i>
+                    <select name="category" class="form-select" aria-label="Category">
+                        <option value="">All categories</option>
+                        <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}" th:selected="${c == category}">Category</option>
+                    </select>
+                </div>
             </div>
             <div class="col-md-2 d-grid">
-                <button class="btn btn-primary" type="submit">Filter</button>
+                <button class="btn btn-primary" type="submit">Search</button>
             </div>
         </div>
     </form>
 
-    <div th:if="${events.empty}" class="card card-body border-0 shadow-sm text-center text-muted py-5">
-        <i class="bi bi-calendar-x fs-1"></i>
-        <p class="mb-0 mt-2">No events available<span th:if="${q != null and !#strings.isEmpty(q)}"> for "<span th:text="${q}"></span>"</span>.</p>
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a th:href="@{/events(q=${q}, past=${past})}" class="cat-badge text-decoration-none"
+           th:style="${category == null} ? 'background:#0f172a;color:#fff' : 'background:#fff;color:#334155;border:1px solid #e6e8f0'">All</a>
+        <a th:each="c : ${categories}" th:href="@{/events(q=${q}, category=${c}, past=${past})}"
+           class="cat-badge text-decoration-none" th:classappend="${c.cssClass}"
+           th:style="${c == category} ? '' : 'background:#fff;color:#334155;border:1px solid #e6e8f0'">
+            <span class="cat-dot"></span><span th:text="${c.label}">Category</span>
+        </a>
+    </div>
+
+    <div th:if="${events.empty}" class="card">
+        <div th:replace="~{fragments/layout :: empty('bi-calendar-x', 'No events found', 'Try a different search or category.')}"></div>
     </div>
 
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
@@ -53,17 +61,16 @@
         </div>
     </div>
 
-    <nav th:if="${events.totalPages > 1}" class="mt-4" aria-label="Pages">
+    <nav th:if="${events.totalPages > 1}" class="mt-5" aria-label="Pages">
         <ul class="pagination justify-content-center">
             <li class="page-item" th:classappend="${events.first} ? 'disabled'">
-                <a class="page-link" th:href="@{/events(q=${q}, category=${category}, past=${past}, page=${events.number - 1})}">Previous</a>
+                <a class="page-link" th:href="@{/events(q=${q}, category=${category}, past=${past}, page=${events.number - 1})}"><i class="bi bi-chevron-left"></i></a>
             </li>
-            <li class="page-item" th:each="i : ${#numbers.sequence(0, events.totalPages - 1)}"
-                th:classappend="${i == events.number} ? 'active'">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, events.totalPages - 1)}" th:classappend="${i == events.number} ? 'active'">
                 <a class="page-link" th:href="@{/events(q=${q}, category=${category}, past=${past}, page=${i})}" th:text="${i + 1}">1</a>
             </li>
             <li class="page-item" th:classappend="${events.last} ? 'disabled'">
-                <a class="page-link" th:href="@{/events(q=${q}, category=${category}, past=${past}, page=${events.number + 1})}">Next</a>
+                <a class="page-link" th:href="@{/events(q=${q}, category=${category}, past=${past}, page=${events.number + 1})}"><i class="bi bi-chevron-right"></i></a>
             </li>
         </ul>
     </nav>
