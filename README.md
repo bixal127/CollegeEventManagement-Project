@@ -89,6 +89,7 @@ The hosted copy runs as a container on Vercel (`Dockerfile.vercel`) with a free 
 
 - `SPRING_PROFILES_ACTIVE=postgres` turns on `application-postgres.properties`, which reads the `PGHOST_UNPOOLED`, `PGDATABASE`, `PGUSER` and `PGPASSWORD` variables Neon adds to the Vercel project.
 - PostgreSQL has its own copy of the schema in `db/migration-postgresql`; keep it in step with `db/migration` when tables change.
+- Login sessions are stored in the database (Spring Session JDBC, `SPRING_SESSION` tables from migration V2), so every running instance shares them and logins survive restarts.
 - Every push to `main` deploys automatically.
 
 ## Tests

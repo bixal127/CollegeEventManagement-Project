@@ -74,6 +74,12 @@
 			<scope>runtime</scope>
 		</dependency>
 
+		<!-- Login sessions stored in the database, so every server instance shares them -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-session-jdbc</artifactId>
+		</dependency>
+
 		<!-- Notifications -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
