@@ -84,6 +84,13 @@ full workshop with a waitlist, past events with feedback, and an event waiting f
 > Phone cameras can only be used for scanning on `https://` or `localhost`. Scanning a ticket with a phone's
 > camera app opens the check-in link directly. Set `APP_BASE_URL` to an address the phone can reach.
 
+### Live deployment (Vercel + Neon Postgres)
+The hosted copy runs as a container on Vercel (`Dockerfile.vercel`) with a free **Neon Postgres** database from the Vercel Marketplace. Local development still uses MySQL/MariaDB.
+
+- `SPRING_PROFILES_ACTIVE=postgres` turns on `application-postgres.properties`, which reads the `PGHOST_UNPOOLED`, `PGDATABASE`, `PGUSER` and `PGPASSWORD` variables Neon adds to the Vercel project.
+- PostgreSQL has its own copy of the schema in `db/migration-postgresql`; keep it in step with `db/migration` when tables change.
+- Every push to `main` deploys automatically.
+
 ## Tests
 
 ```bash
