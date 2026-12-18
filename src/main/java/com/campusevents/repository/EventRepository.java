@@ -54,9 +54,9 @@ public interface EventRepository extends JpaRepository<Event, Long> {
             where e.status = com.campusevents.domain.EventStatus.PUBLISHED
               and e.endTime > :now
               and (:category is null or e.category = :category)
-              and (:q is null
-                   or lower(e.title) like lower(concat('%', :q, '%'))
-                   or lower(e.description) like lower(concat('%', :q, '%')))
+              and (cast(:q as string) is null
+                   or lower(e.title) like lower(concat('%', cast(:q as string), '%'))
+                   or lower(e.description) like lower(concat('%', cast(:q as string), '%')))
             """)
     Page<Event> searchUpcoming(@Param("q") String query,
                                @Param("category") EventCategory category,
@@ -69,9 +69,9 @@ public interface EventRepository extends JpaRepository<Event, Long> {
             where e.status = com.campusevents.domain.EventStatus.PUBLISHED
               and e.endTime <= :now
               and (:category is null or e.category = :category)
-              and (:q is null
-                   or lower(e.title) like lower(concat('%', :q, '%'))
-                   or lower(e.description) like lower(concat('%', :q, '%')))
+              and (cast(:q as string) is null
+                   or lower(e.title) like lower(concat('%', cast(:q as string), '%'))
+                   or lower(e.description) like lower(concat('%', cast(:q as string), '%')))
             """)
     Page<Event> searchPast(@Param("q") String query,
                            @Param("category") EventCategory category,
