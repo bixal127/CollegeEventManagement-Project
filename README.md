@@ -101,3 +101,7 @@ The hosted copy runs as a container on Vercel (`Dockerfile.vercel`) with a free 
 Unit tests (JUnit 5, Mockito, AssertJ, with a fixed `Clock`) cover the core rules: seat allocation, waitlist,
 promotion on cancellation, duplicate and late registration, the check-in window, venue clashes, capacity limits,
 the approval flow, change notifications and permissions.
+
+---
+
+Made by [Bishal Lamichhane](https://www.bishallamichhane.name.np)
